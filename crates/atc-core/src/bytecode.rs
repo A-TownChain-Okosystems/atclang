@@ -90,7 +90,6 @@ pub enum VerifyError {
     },
 }
 
-
 impl Bytecode {
     /// Sprungziel zu einer Instruktion (Bezugsbasis: Folgeinstruktion).
     fn jump_target(pc: usize, distanz: i16) -> i64 {
