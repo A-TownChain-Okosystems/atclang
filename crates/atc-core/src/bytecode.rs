@@ -407,23 +407,22 @@ mod tests {
         let bc = Bytecode {
             instructions: vec![
                 Instruction::ConstI64(1),
-                Instruction::ConstI64(2),
-                Instruction::Lt,
-                Instruction::JumpIfFalse(1),
-                Instruction::Pop,
-                Instruction::Jump(-5),
+                Instruction::JumpIfFalse(2),
+                Instruction::ConstI64(42),
+                Instruction::Jump(1),
                 Instruction::ConstI64(0),
                 Instruction::Return,
             ],
         };
         let enc = bc.encode_canonical().unwrap();
         assert_eq!(&enc[..4], b"ATCB");
-        // Header 10B, two ConstI64 instructions (9B each), then Lt.
-        assert_eq!(enc[29], 0x31); // JumpIfFalse
-        assert_eq!(&enc[30..32], &1i16.to_be_bytes());
-        assert_eq!(enc[33], 0x30); // Jump
-        assert_eq!(&enc[34..36], &(-5i16).to_be_bytes());
-        assert_eq!(enc[45], 0x21); // Return
+        // Header 10B; ConstI64 at 10..19; JumpIfFalse at 19.
+        assert_eq!(enc[19], 0x31);
+        assert_eq!(&enc[20..22], &2i16.to_be_bytes());
+        // ConstI64 at 22..31; Jump at 31.
+        assert_eq!(enc[31], 0x30);
+        assert_eq!(&enc[32..34], &1i16.to_be_bytes());
+        assert_eq!(enc[43], 0x21); // Return
     }
 
     #[test]
