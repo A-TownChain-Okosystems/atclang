@@ -91,68 +91,8 @@ pub enum VerifyError {
     },
 }
 
-impl Instruction {
-    pub fn encode(&self, out: &mut Vec<u8>) {
-        match self {
-            Self::ConstI64(v) => {
-                out.push(0x01);
-                out.extend_from_slice(&v.to_le_bytes());
-            }
-            Self::LoadLocal(i) => {
-                out.push(0x02);
-                out.extend_from_slice(&i.to_le_bytes());
-            }
-            Self::StoreLocal(i) => {
-                out.push(0x03);
-                out.extend_from_slice(&i.to_le_bytes());
-            }
-            Self::Add => out.push(0x10),
-            Self::Sub => out.push(0x11),
-            Self::Mul => out.push(0x12),
-            Self::Div => out.push(0x13),
-            Self::Neg => out.push(0x14),
-            Self::Eq => out.push(0x15),
-            Self::Ne => out.push(0x16),
-            Self::Lt => out.push(0x17),
-            Self::Gt => out.push(0x18),
-            Self::Le => out.push(0x19),
-            Self::Ge => out.push(0x1A),
-            Self::Call { function, argc } => {
-                out.push(0x20);
-                out.extend_from_slice(&function.to_le_bytes());
-                out.extend_from_slice(&argc.to_le_bytes());
-            }
-            Self::Return => out.push(0x30),
-            Self::Pop => out.push(0x31),
-            Self::Jump(d) => {
-                out.push(0x40);
-                out.extend_from_slice(&d.to_le_bytes());
-            }
-            Self::JumpIfFalse(d) => {
-                out.push(0x41);
-                out.extend_from_slice(&d.to_le_bytes());
-            }
-        }
-    }
-}
 
 impl Bytecode {
-    /// LEGACY / NON-CANONICAL: Little-Endian-Encoder (historisch).
-    /// Kanonische Serialisierung ist ausschliesslich `encode_canonical()`
-    /// (ATC-BC-001 v1.0.0-FROZEN, ATCB v1, big-endian).
-    /// Nicht als kanonisches Format referenzieren. Entfernung nur per
-    /// Gate-0-Folgecommit nach bestaetigter Nichtnutzung.
-    pub fn encode(&self) -> Vec<u8> {
-        let mut out = Vec::new();
-        out.extend_from_slice(b"ATCB");
-        out.extend_from_slice(&1u16.to_le_bytes());
-        out.extend_from_slice(&(self.instructions.len() as u32).to_le_bytes());
-        for instruction in &self.instructions {
-            instruction.encode(&mut out);
-        }
-        out
-    }
-
     /// Sprungziel zu einer Instruktion (Bezugsbasis: Folgeinstruktion).
     fn jump_target(pc: usize, distanz: i16) -> i64 {
         pc as i64 + 1 + distanz as i64
@@ -440,33 +380,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn instruction_and_bytecode_symbol_surface() {
-        // Bound catalog symbols exercised here: Instruction::encode,
-        // Bytecode::encode (legacy LE) und Bytecode::verify.
-        let mut buf = Vec::new();
-        Instruction::ConstI64(7).encode(&mut buf);
-        assert_eq!(buf[0], 0x01);
-        assert_eq!(&buf[1..], &7i64.to_le_bytes());
-        let bc = Bytecode {
-            instructions: vec![Instruction::ConstI64(7), Instruction::Return],
-        };
-        let legacy = bc.encode();
-        assert_eq!(&legacy[..4], b"ATCB");
-        assert!(bc.verify(0, 1).is_ok());
-        // LoadLocal ohne deklarierte Locals muss fail-closed durchfallen
-        let bad = Bytecode {
-            instructions: vec![Instruction::LoadLocal(0), Instruction::Return],
-        };
-        assert!(bad.verify(0, 1).is_err());
-    }
-
-    #[test]
-    fn encoding_is_deterministic() {
+    fn canonical_encoding_is_deterministic() {
         let bc = Bytecode {
             instructions: vec![Instruction::ConstI64(42), Instruction::Return],
         };
-        assert_eq!(bc.encode(), bc.encode());
-        assert_eq!(&bc.encode()[..6], b"ATCB\x01\x00");
+        let first = bc.encode_canonical().unwrap();
+        let second = bc.encode_canonical().unwrap();
+        assert_eq!(first, second);
+        assert_eq!(&first[..6], b"ATCB\\x00\\x01");
     }
 
     #[test]
@@ -483,14 +404,15 @@ mod tests {
                 Instruction::Return,
             ],
         };
-        let enc = bc.encode();
+        let enc = bc.encode_canonical().unwrap();
         assert_eq!(&enc[..4], b"ATCB");
-        // JumpIfFalse(1): 0x41 + i16 LE; Jump(-5): 0x40 + i16 LE
-        // Layout: Header 10B, ConstI64 je 9B, Lt 1B -> JumpIfFalse-Opcode bei 29.
-        assert_eq!(enc[29], 0x41);
-        assert_eq!(&enc[30..32], &1i16.to_le_bytes());
-        assert_eq!(enc[33], 0x40);
-        assert_eq!(&enc[34..36], &(-5i16).to_le_bytes());
+        // ATC-BC-001: JumpIfFalse = 0x31, Jump = 0x30, i16 BE.
+        // Header 10B, two ConstI64 instructions (je 9B), Lt 1B:
+        // JumpIfFalse opcode is at offset 29.
+        assert_eq!(enc[29], 0x31);
+        assert_eq!(&enc[30..32], &1i16.to_be_bytes());
+        assert_eq!(enc[33], 0x30);
+        assert_eq!(&enc[34..36], &(-5i16).to_be_bytes());
     }
 
     #[test]
