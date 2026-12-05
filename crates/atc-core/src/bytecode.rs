@@ -385,7 +385,7 @@ mod tests {
         let first = bc.encode_canonical().unwrap();
         let second = bc.encode_canonical().unwrap();
         assert_eq!(first, second);
-        assert_eq!(&first[..6], b"ATCB\\x00\\x01");
+        assert_eq!(&first[..6], b"ATCB\x00\x01");
     }
 
     #[test]
@@ -396,7 +396,6 @@ mod tests {
                 Instruction::ConstI64(2),
                 Instruction::Lt,
                 Instruction::JumpIfFalse(1),
-                Instruction::Pop,
                 Instruction::Jump(-5),
                 Instruction::ConstI64(0),
                 Instruction::Return,
@@ -406,11 +405,11 @@ mod tests {
         assert_eq!(&enc[..4], b"ATCB");
         // ATC-BC-001: JumpIfFalse = 0x31, Jump = 0x30, i16 BE.
         // Header 10B, two ConstI64 instructions (je 9B), Lt 1B:
-        // JumpIfFalse opcode is at offset 29.
+        // JumpIfFalse opcode is at offset 29; Jump follows at offset 32.
         assert_eq!(enc[29], 0x31);
         assert_eq!(&enc[30..32], &1i16.to_be_bytes());
-        assert_eq!(enc[33], 0x30);
-        assert_eq!(&enc[34..36], &(-5i16).to_be_bytes());
+        assert_eq!(enc[32], 0x30);
+        assert_eq!(&enc[33..35], &(-5i16).to_be_bytes());
     }
 
     #[test]
