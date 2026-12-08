@@ -29,6 +29,8 @@ The normative language specification must be checked against the implementation 
 
 ## Baseline inventory — 2026-12-08
 
+Machine-readable coverage report: `specs/conformance/g3-coverage-2026-12-08.json`.
+
 **Audit base:** `a796cea84051828facc93f3fa1d23372302a5a13`  
 **Classification:** G3 = PARTIAL / OPEN. This inventory is a source-level gap analysis, not a conformance pass.
 
