@@ -1,0 +1,2245 @@
+{
+  "schema": "ATCLANG-G3-COVERAGE-001",
+  "version": "0.1.0",
+  "status": "audit_baseline_partial_open",
+  "audit_date": "2026-12-08",
+  "audit_base_commit": "a796cea84051828facc93f3fa1d23372302a5a13",
+  "canonical_repository": "A-TownChain-Okosystems/atclang",
+  "sources": {
+    "specs/language/registry.json": "b6f6151f890e38f7b6f14f192674651fc4de9e8b",
+    "specs/semantics/registry.json": "b20fe1e30c9415e66a6ff134188c538ef5307b69",
+    "specs/semantics/SPEC.md": "975fcac79b5f2fff56c3a137b0926d83676dde61",
+    "crates/atc-core/src/lexer.rs": "eb196f33d7208c1a2a121ea09d4299264d994c3e",
+    "crates/atc-core/src/parser.rs": "50e6ff7f1c9db8de214b9bf5155368b516c920bc",
+    "crates/atc-core/src/ast.rs": "71190f40b7a245f76b5fd5cd0f60bae0166cb306",
+    "crates/atc-core/src/lower.rs": "f686ee93ad216cbdf5511cb1952c9aa35c9c5fe7",
+    "crates/atc-core/src/lib.rs": "b10786e8b26597dda844575ff1083a9492e82ce1",
+    "crates/atc-core/tests/run.rs": "d4e758b4213ca433778d2d076915459cc563b6e9",
+    "crates/atc-core/tests/stdlib_reference_conformance.rs": "a7ada9f5e3c8597ca647cec206201e1ef0ede68c",
+    "specs/conformance/atcb-vm-vectors.json": "9913903cb048e8b548a0d7ad1c9b5878c9e0b3fc"
+  },
+  "normative_counts": {
+    "tokens": 63,
+    "keywords": 76,
+    "types": 84,
+    "atc_namespaces": 31,
+    "parser_productions": 28,
+    "ast_nodes": 49,
+    "builtins": 13,
+    "stdlib_modules": 9,
+    "stdlib_classes": 14,
+    "compile_errors": 45
+  },
+  "tokens": [
+    {
+      "id": "INT",
+      "status": "implemented",
+      "rust_mapping": "Token::Int(u128)",
+      "note": "Decimal integers tokenize; current lowering rejects values above i64."
+    },
+    {
+      "id": "FLOAT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No float token or execution representation."
+    },
+    {
+      "id": "STRING",
+      "status": "partial",
+      "rust_mapping": "Token::String",
+      "note": "Lexes/parses; current lowering rejects."
+    },
+    {
+      "id": "BOOL",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "true/false are not recognized as boolean tokens."
+    },
+    {
+      "id": "HEX_INT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No hexadecimal literal scanner."
+    },
+    {
+      "id": "OCTAL_INT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No octal literal scanner."
+    },
+    {
+      "id": "BIN_INT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No binary literal scanner."
+    },
+    {
+      "id": "BYTES_LIT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No bytes literal scanner."
+    },
+    {
+      "id": "IDENT",
+      "status": "implemented",
+      "rust_mapping": "Token::Ident",
+      "note": "Current identifier subset."
+    },
+    {
+      "id": "KEYWORD",
+      "status": "partial",
+      "rust_mapping": "selected dedicated Token variants",
+      "note": "Only 16 normative keywords are recognized."
+    },
+    {
+      "id": "TYPE",
+      "status": "partial",
+      "rust_mapping": "Token::Ident",
+      "note": "Type names are parsed textually, not as a canonical token/type registry."
+    },
+    {
+      "id": "ATC_STD",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "ATC standard references are not lexed as this token."
+    },
+    {
+      "id": "PLUS",
+      "status": "implemented",
+      "rust_mapping": "Token::Plus",
+      "note": "Parser/lowering supports addition."
+    },
+    {
+      "id": "MINUS",
+      "status": "implemented",
+      "rust_mapping": "Token::Minus",
+      "note": "Parser/lowering supports subtraction and unary minus."
+    },
+    {
+      "id": "STAR",
+      "status": "implemented",
+      "rust_mapping": "Token::Star",
+      "note": "Parser/lowering supports multiplication."
+    },
+    {
+      "id": "SLASH",
+      "status": "implemented",
+      "rust_mapping": "Token::Slash",
+      "note": "Parser/lowering supports division."
+    },
+    {
+      "id": "PERCENT",
+      "status": "partial",
+      "rust_mapping": "Token::Percent",
+      "note": "Lexed but not accepted by parser/lowering execution subset."
+    },
+    {
+      "id": "STARSTAR",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No exponentiation token."
+    },
+    {
+      "id": "PLUSEQ",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No compound-assignment token."
+    },
+    {
+      "id": "MINUSEQ",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No compound-assignment token."
+    },
+    {
+      "id": "STAREQ",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No compound-assignment token."
+    },
+    {
+      "id": "SLASHEQ",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No compound-assignment token."
+    },
+    {
+      "id": "EQ",
+      "status": "partial",
+      "rust_mapping": "Token::Assign for '='",
+      "note": "Registry also defines ASSIGN; normative distinction is unresolved."
+    },
+    {
+      "id": "EQEQ",
+      "status": "implemented",
+      "rust_mapping": "Token::Eq",
+      "note": "Equality comparison."
+    },
+    {
+      "id": "NEQ",
+      "status": "implemented",
+      "rust_mapping": "Token::NotEq",
+      "note": "Inequality comparison."
+    },
+    {
+      "id": "LT",
+      "status": "implemented",
+      "rust_mapping": "Token::Lt",
+      "note": "Comparison."
+    },
+    {
+      "id": "GT",
+      "status": "implemented",
+      "rust_mapping": "Token::Gt",
+      "note": "Comparison."
+    },
+    {
+      "id": "LTE",
+      "status": "implemented",
+      "rust_mapping": "Token::LtEq",
+      "note": "Comparison."
+    },
+    {
+      "id": "GTE",
+      "status": "implemented",
+      "rust_mapping": "Token::GtEq",
+      "note": "Comparison."
+    },
+    {
+      "id": "AMP",
+      "status": "implemented",
+      "rust_mapping": "Token::Ampersand",
+      "note": "Tokenizes; no complete normative operator semantics."
+    },
+    {
+      "id": "PIPE",
+      "status": "implemented",
+      "rust_mapping": "Token::Pipe",
+      "note": "Tokenizes; no complete normative operator semantics."
+    },
+    {
+      "id": "CARET",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No caret operator token."
+    },
+    {
+      "id": "TILDE",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No tilde operator token."
+    },
+    {
+      "id": "LSHIFT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No shift operator token."
+    },
+    {
+      "id": "RSHIFT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No shift operator token."
+    },
+    {
+      "id": "AND",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No logical AND token/precedence layer."
+    },
+    {
+      "id": "OR",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No logical OR token/precedence layer."
+    },
+    {
+      "id": "NOT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "Bang token exists, but normative NOT keyword/token is not represented."
+    },
+    {
+      "id": "ARROW",
+      "status": "implemented",
+      "rust_mapping": "Token::Arrow",
+      "note": "Function return-type arrow."
+    },
+    {
+      "id": "FAT_ARROW",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No fat-arrow token."
+    },
+    {
+      "id": "DCOLON",
+      "status": "partial",
+      "rust_mapping": "two Token::Colon tokens",
+      "note": "Use-path parser consumes two colons; no dedicated DCOLON token."
+    },
+    {
+      "id": "ASSIGN",
+      "status": "partial",
+      "rust_mapping": "Token::Assign for '='",
+      "note": "Only one Rust token variant exists for normative EQ/ASSIGN spellings."
+    },
+    {
+      "id": "QUESTION",
+      "status": "implemented",
+      "rust_mapping": "Token::Question",
+      "note": "Tokenizes; complete ternary semantics absent."
+    },
+    {
+      "id": "DOTDOT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No range token."
+    },
+    {
+      "id": "DOTDOTEQ",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No inclusive-range token."
+    },
+    {
+      "id": "HASH",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "Normative '#' comments are not recognized."
+    },
+    {
+      "id": "AT",
+      "status": "implemented",
+      "rust_mapping": "Token::At",
+      "note": "File annotations are skipped as metadata."
+    },
+    {
+      "id": "LPAREN",
+      "status": "implemented",
+      "rust_mapping": "Token::LParen",
+      "note": "Parenthesized expressions/calls."
+    },
+    {
+      "id": "RPAREN",
+      "status": "implemented",
+      "rust_mapping": "Token::RParen",
+      "note": "Parenthesized expressions/calls."
+    },
+    {
+      "id": "LBRACE",
+      "status": "implemented",
+      "rust_mapping": "Token::LBrace",
+      "note": "Brace-delimited parser blocks."
+    },
+    {
+      "id": "RBRACE",
+      "status": "implemented",
+      "rust_mapping": "Token::RBrace",
+      "note": "Brace-delimited parser blocks."
+    },
+    {
+      "id": "LBRACKET",
+      "status": "implemented",
+      "rust_mapping": "Token::LBracket",
+      "note": "Tokenizes; indexing/slicing is not implemented."
+    },
+    {
+      "id": "RBRACKET",
+      "status": "implemented",
+      "rust_mapping": "Token::RBracket",
+      "note": "Tokenizes; indexing/slicing is not implemented."
+    },
+    {
+      "id": "COMMA",
+      "status": "implemented",
+      "rust_mapping": "Token::Comma",
+      "note": "Parameter/argument separators."
+    },
+    {
+      "id": "COLON",
+      "status": "implemented",
+      "rust_mapping": "Token::Colon",
+      "note": "Type hints and use paths."
+    },
+    {
+      "id": "SEMICOLON",
+      "status": "implemented",
+      "rust_mapping": "Token::Semi",
+      "note": "Optional statement terminator in current subset."
+    },
+    {
+      "id": "DOT",
+      "status": "implemented",
+      "rust_mapping": "Token::Dot",
+      "note": "Tokenizes; member access is not implemented."
+    },
+    {
+      "id": "UNDERSCORE",
+      "status": "partial",
+      "rust_mapping": "Token::Ident",
+      "note": "'_' is absorbed into identifier scanning; no dedicated token."
+    },
+    {
+      "id": "NEWLINE",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "Whitespace/newlines are discarded."
+    },
+    {
+      "id": "INDENT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No indentation tokenization."
+    },
+    {
+      "id": "DEDENT",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No indentation tokenization."
+    },
+    {
+      "id": "EOF",
+      "status": "implemented",
+      "rust_mapping": "Token::Eof",
+      "note": "Explicit end marker."
+    },
+    {
+      "id": "COMMENT",
+      "status": "missing",
+      "rust_mapping": "'//' trivia only",
+      "note": "Normative spec uses '#' to end of line; current lexer skips '//' comments instead."
+    }
+  ],
+  "keywords": [
+    {
+      "keyword": "wallet",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "contract",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "struct",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "enum",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "impl",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "trait",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "fn",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "state",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "let",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "const",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "pub",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "priv",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "static",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "type",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "interface",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "if",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "else",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "elif",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "for",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "while",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "loop",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "in",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "break",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "continue",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "return",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "match",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "case",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "async",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "await",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "deploy",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "call",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "new",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "delete",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "import",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "from",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "as",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "use",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "emit",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "require",
+      "status": "recognized_subset"
+    },
+    {
+      "keyword": "event",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "error",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "assert",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "genesis",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "mint",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "burn",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "stake",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "unstake",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "vote",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "transfer",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "approve",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "delegate",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "node",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "consensus",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "kernel",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "process",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "spawn",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "channel",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "syscall",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "interrupt",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "self",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "caller",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "block",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "tx",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "null",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "true",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "false",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "override",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "virtual",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "abstract",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "final",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "inline",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "extern",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "unsafe",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "packed",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "where",
+      "status": "not_recognized"
+    },
+    {
+      "keyword": "with",
+      "status": "not_recognized"
+    }
+  ],
+  "types": [
+    {
+      "type": "UInt8",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "UInt16",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "UInt32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "UInt64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "UInt128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "UInt256",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int8",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int16",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Int256",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "USize",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ISize",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Float32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Float64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Float128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Bool",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Char",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Byte",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "String",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Bytes",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Str",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Address",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Hash256",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Hash512",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "PubKey",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "PrivKey",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Signature",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "TxHash",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "BlockHash",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "CID",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Map",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "List",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Set",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Array",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Vec",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Tuple",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Option",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Result",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Either",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATC8300",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATC9000",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATCContract",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATCWallet",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATCBlock",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "ATCTx",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Process",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Thread",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Channel",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Mutex",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Semaphore",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "INode",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "FileHandle",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "DirHandle",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Peer",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "NodeID",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Port",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "IPAddr",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Any",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Void",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "Never",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u8",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u16",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "u256",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i8",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i16",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "i256",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "f32",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "f64",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "f128",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "bool",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "char",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "byte",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "string",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "bytes",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "usize",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    },
+    {
+      "type": "isize",
+      "status": "textual_identifier_only",
+      "note": "Parser preserves type spelling; no canonical Rust type resolver."
+    }
+  ],
+  "atc_namespaces": [
+    {
+      "namespace": "ATC8300",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC9000",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATCContract",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATCWallet",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATCBlock",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATCTx",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Hash",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Crypto",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Rand",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Net",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Net::UDP",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Net::Kademlia",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::OS",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::OS::Memory",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::OS::Kernel",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::OS::Filesystem",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Storage",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::RPC",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Lang",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Lang::Compiler",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Lang::VM",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Blockchain",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Blockchain::Core",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Consensus",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Consensus::Shiva",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Gateway",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Gateway::API",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::UI",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::UI::Dashboard",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    },
+    {
+      "namespace": "ATC::Wallet",
+      "status": "not_resolved",
+      "note": "No canonical namespace resolver in Rust core."
+    }
+  ],
+  "parser_productions": [
+    {
+      "id": "parse_addition",
+      "status": "implemented",
+      "note": "addition() handles + and -."
+    },
+    {
+      "id": "parse_block",
+      "status": "partial",
+      "note": "Rust uses brace blocks; normative grammar requires NEWLINE/INDENT/DEDENT."
+    },
+    {
+      "id": "parse_class",
+      "status": "missing",
+      "note": "No class parser or Rust AST form."
+    },
+    {
+      "id": "parse_comparison",
+      "status": "implemented",
+      "note": "Six comparison operators."
+    },
+    {
+      "id": "parse_contract",
+      "status": "partial",
+      "note": "Opaque balanced token body; no contract semantics/lowering."
+    },
+    {
+      "id": "parse_emit",
+      "status": "missing",
+      "note": "No executable emit parser/AST."
+    },
+    {
+      "id": "parse_enum",
+      "status": "partial",
+      "note": "Declaration metadata only."
+    },
+    {
+      "id": "parse_expr",
+      "status": "partial",
+      "note": "Arithmetic/comparison/direct-call subset."
+    },
+    {
+      "id": "parse_for",
+      "status": "missing",
+      "note": "No for token/statement."
+    },
+    {
+      "id": "parse_function",
+      "status": "partial",
+      "note": "Typed executable subset; some unsupported native forms retained as opaque tokens."
+    },
+    {
+      "id": "parse_if",
+      "status": "partial",
+      "note": "if/else exists; block syntax differs from normative indentation grammar."
+    },
+    {
+      "id": "parse_let",
+      "status": "partial",
+      "note": "let/const and type hint subset."
+    },
+    {
+      "id": "parse_logical",
+      "status": "missing",
+      "note": "No logical precedence layer."
+    },
+    {
+      "id": "parse_match_expr",
+      "status": "missing",
+      "note": "No match-expression parser."
+    },
+    {
+      "id": "parse_match_stmt",
+      "status": "missing",
+      "note": "No match-statement parser."
+    },
+    {
+      "id": "parse_module",
+      "status": "missing",
+      "note": "No module declaration parser."
+    },
+    {
+      "id": "parse_multiplication",
+      "status": "implemented",
+      "note": "* and /; % not accepted in this layer."
+    },
+    {
+      "id": "parse_param",
+      "status": "partial",
+      "note": "Parameters with textual type hints; no canonical type resolution."
+    },
+    {
+      "id": "parse_postfix",
+      "status": "partial",
+      "note": "Direct function calls only; no member/index/slice model."
+    },
+    {
+      "id": "parse_primary",
+      "status": "partial",
+      "note": "Integer/string/identifier/parentheses only."
+    },
+    {
+      "id": "parse_program",
+      "status": "partial",
+      "note": "Current declarations/annotations; no normative module support."
+    },
+    {
+      "id": "parse_require",
+      "status": "missing",
+      "note": "Token exists; no executable require statement."
+    },
+    {
+      "id": "parse_return",
+      "status": "implemented",
+      "note": "Optional return expression in current subset."
+    },
+    {
+      "id": "parse_statement",
+      "status": "partial",
+      "note": "let/if/while/return/expression only."
+    },
+    {
+      "id": "parse_struct",
+      "status": "partial",
+      "note": "Fields/types retained as metadata; not lowered."
+    },
+    {
+      "id": "parse_type",
+      "status": "partial",
+      "note": "Simple/generic type text only."
+    },
+    {
+      "id": "parse_unary",
+      "status": "partial",
+      "note": "Unary minus only."
+    },
+    {
+      "id": "parse_while",
+      "status": "partial",
+      "note": "Loop lowering exists; block syntax differs from normative grammar."
+    }
+  ],
+  "ast_nodes": [
+    {
+      "id": "ASTNode",
+      "status": "partial",
+      "rust_mapping": null,
+      "note": "No common base type; Rust uses separate enums/structs."
+    },
+    {
+      "id": "Assignment",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No assignment AST node."
+    },
+    {
+      "id": "BinaryOp",
+      "status": "partial",
+      "rust_mapping": "Expr::Binary",
+      "note": "Only supported arithmetic/comparison operators."
+    },
+    {
+      "id": "BoolLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No boolean literal expression."
+    },
+    {
+      "id": "BreakStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No break statement."
+    },
+    {
+      "id": "CastExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No cast expression."
+    },
+    {
+      "id": "ClassDef",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No class AST."
+    },
+    {
+      "id": "ContinueStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No continue statement."
+    },
+    {
+      "id": "ContractDef",
+      "status": "partial",
+      "rust_mapping": "Stmt::Contract",
+      "note": "Opaque body token stream only."
+    },
+    {
+      "id": "DotAccess",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No member access expression."
+    },
+    {
+      "id": "EmitStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No emit statement."
+    },
+    {
+      "id": "EnumDef",
+      "status": "partial",
+      "rust_mapping": "Stmt::Enum",
+      "note": "Metadata only."
+    },
+    {
+      "id": "ErrorDef",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No error declaration AST."
+    },
+    {
+      "id": "EventDef",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No event declaration AST."
+    },
+    {
+      "id": "ExprStatement",
+      "status": "implemented",
+      "rust_mapping": "Stmt::Expr",
+      "note": "Current expression statement."
+    },
+    {
+      "id": "FloatLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No float literal."
+    },
+    {
+      "id": "ForStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No for loop."
+    },
+    {
+      "id": "FunctionCall",
+      "status": "partial",
+      "rust_mapping": "Expr::Call",
+      "note": "Lowering requires a direct named function."
+    },
+    {
+      "id": "FunctionDef",
+      "status": "partial",
+      "rust_mapping": "Stmt::Fn",
+      "note": "Current typed function subset only."
+    },
+    {
+      "id": "Identifier",
+      "status": "implemented",
+      "rust_mapping": "Expr::Ident",
+      "note": "Current local/function identifier model."
+    },
+    {
+      "id": "IfStatement",
+      "status": "partial",
+      "rust_mapping": "Stmt::If",
+      "note": "AST/lowering exists; block syntax and expression forms are limited."
+    },
+    {
+      "id": "ImportStatement",
+      "status": "partial",
+      "rust_mapping": "Stmt::Use",
+      "note": "Import path metadata only."
+    },
+    {
+      "id": "IndexAccess",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No indexing expression."
+    },
+    {
+      "id": "IntLiteral",
+      "status": "partial",
+      "rust_mapping": "Expr::Int and Expr::BigInt",
+      "note": "BigInt parses but current i64 lowering rejects it."
+    },
+    {
+      "id": "LambdaExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No lambda expression."
+    },
+    {
+      "id": "LetStatement",
+      "status": "partial",
+      "rust_mapping": "Stmt::Let",
+      "note": "Initialized local bindings only."
+    },
+    {
+      "id": "ListLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No list literal."
+    },
+    {
+      "id": "MapLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No map literal."
+    },
+    {
+      "id": "MatchStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No match statement."
+    },
+    {
+      "id": "NamespaceAccess",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No namespace access expression."
+    },
+    {
+      "id": "NullLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No null literal."
+    },
+    {
+      "id": "Parameter",
+      "status": "partial",
+      "rust_mapping": "Param",
+      "note": "Type hint is textual; no semantic type checker."
+    },
+    {
+      "id": "Program",
+      "status": "partial",
+      "rust_mapping": "Program",
+      "note": "Current top-level subset only."
+    },
+    {
+      "id": "RangeExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No range expression."
+    },
+    {
+      "id": "RequireStatement",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "Contract tokens are preserved but not executable."
+    },
+    {
+      "id": "ReturnStatement",
+      "status": "implemented",
+      "rust_mapping": "Stmt::Return",
+      "note": "Current return statement."
+    },
+    {
+      "id": "SliceExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No slice expression."
+    },
+    {
+      "id": "StateField",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "Contract body remains opaque."
+    },
+    {
+      "id": "StorageBlock",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No storage block AST."
+    },
+    {
+      "id": "StringLiteral",
+      "status": "partial",
+      "rust_mapping": "Expr::String",
+      "note": "Parses, but current lowering rejects."
+    },
+    {
+      "id": "StructDef",
+      "status": "partial",
+      "rust_mapping": "Stmt::Struct",
+      "note": "Metadata only; no lowering."
+    },
+    {
+      "id": "StructLiteral",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No struct literal."
+    },
+    {
+      "id": "TernaryExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No ternary expression."
+    },
+    {
+      "id": "TupleExpr",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No tuple expression."
+    },
+    {
+      "id": "TypeAliasDef",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No type alias AST."
+    },
+    {
+      "id": "TypeAnnotation",
+      "status": "partial",
+      "rust_mapping": "TypeHint",
+      "note": "Textual type name; no canonical semantic resolution."
+    },
+    {
+      "id": "UnaryOp",
+      "status": "partial",
+      "rust_mapping": "Expr::Unary",
+      "note": "Unary minus only."
+    },
+    {
+      "id": "WalletDef",
+      "status": "missing",
+      "rust_mapping": null,
+      "note": "No wallet declaration AST."
+    },
+    {
+      "id": "WhileStatement",
+      "status": "partial",
+      "rust_mapping": "Stmt::While",
+      "note": "AST/lowering exists; normative block syntax not implemented."
+    }
+  ],
+  "semantics": {
+    "rust_semantic_module_exported": false,
+    "spec_implementation_reference": "src/atclang/semantics/type_checker.py",
+    "reference_path_present_in_active_tree": false,
+    "type_model": "partial; most non-primitive names are treated as any in the spec",
+    "rules": [
+      {
+        "id": "SEM-001",
+        "error": "DuplicateSymbolError",
+        "description": "Doppelte Definition im selben Scope (Variablen, Funktionen, Contract-Mitglieder, Top-Level)",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-002",
+        "error": "UndefinedSymbolError",
+        "description": "Unbekanntes Symbol in Ausdrucksposition",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-003",
+        "error": "BreakOutsideLoopError",
+        "description": "break ausserhalb einer Loop",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-004",
+        "error": "ContinueOutsideLoopError",
+        "description": "continue ausserhalb einer Loop",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-005",
+        "error": "InvalidReturnError",
+        "description": "return ausserhalb einer Funktion",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-006",
+        "error": "TypeMismatchError",
+        "description": "let-Annotation passt nicht zum Initialisierungstyp (int->float erlaubt)",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-007",
+        "error": "TypeMismatchError",
+        "description": "Rueckgabetyp passt nicht zum deklarierten Funktionstyp",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-008",
+        "error": "InvalidCallError",
+        "description": "Built-in-Aritaet falsch",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-009",
+        "error": "TypeMismatchError",
+        "description": "Built-in-Argumenttyp definitiv unpassend",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-010",
+        "error": "DuplicateParameterError",
+        "description": "Doppelter Funktionsparameter",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-011",
+        "error": "TypeMismatchError",
+        "description": "Ausdrucks-Operatoren zwischen inkompatiblen Primitiven",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      },
+      {
+        "id": "SEM-012",
+        "error": "TypeMismatchError",
+        "description": "Bedingung ist kein bool-faehiger Typ (string/list/map/null)",
+        "implementation_status": "not_demonstrated_in_rust",
+        "note": "No Rust semantic/type-checker module is exported by the canonical core."
+      }
+    ]
+  },
+  "builtins": [
+    {
+      "name": "print",
+      "params": "[T_ANY]",
+      "returns": "T_VOID",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "len",
+      "params": "[T_ANY]",
+      "returns": "T_INT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "range",
+      "params": "[T_INT]",
+      "returns": "T_LIST",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "sha256",
+      "params": "[T_ANY]",
+      "returns": "T_STRING",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "int",
+      "params": "[T_ANY]",
+      "returns": "T_INT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "float",
+      "params": "[T_ANY]",
+      "returns": "T_FLOAT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "str",
+      "params": "[T_ANY]",
+      "returns": "T_STRING",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "bool",
+      "params": "[T_ANY]",
+      "returns": "T_BOOL",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "abs",
+      "params": "[T_INT]",
+      "returns": "T_INT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "min",
+      "params": "[T_INT, T_INT]",
+      "returns": "T_INT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "max",
+      "params": "[T_INT, T_INT]",
+      "returns": "T_INT",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "push",
+      "params": "[T_LIST, T_ANY]",
+      "returns": "T_VOID",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    },
+    {
+      "name": "pop",
+      "params": "[T_LIST]",
+      "returns": "T_ANY",
+      "implementation_status": "not_exposed_by_canonical_compiler",
+      "note": "Reference-only helper/test code does not establish compiler builtin support."
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "ArgumentCountError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "BreakOutsideLoopError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileBytecodeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileContractError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileControlFlowError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileErrorCode",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileFunctionError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileInternalError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileNameError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileSyntaxError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompileTypeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "CompilerDiagnostic",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "ConstantPoolError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "ConstantPoolOverflowError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "ContinueOutsideLoopError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "DuplicateParameterError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "DuplicateSymbolError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "ErrorSeverity",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidASTError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidBytecodeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidCallError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidCastError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidConstantError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidContractError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidErrorDefinitionError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidEventError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidFunctionError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidGenericError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidJumpError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidOpcodeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidOperandError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidOperationError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidOptimizationError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidReturnError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidScopeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidStateError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "InvalidStorageError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "OptimizationError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "SourceLocation",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "SourceSpan",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "TypeMismatchError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "UndefinedSymbolError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "UnknownTypeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    },
+    {
+      "id": "UnreachableCodeError",
+      "status": "no_one_to_one_rust_mapping_demonstrated"
+    }
+  ],
+  "standard_library": {
+    "modules": [
+      {
+        "name": "math",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "collections",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "string",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "crypto",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "chain",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "encoding",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "io",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "primitives",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "wallet",
+        "status": "draft_or_not_exposed_in_runtime"
+      }
+    ],
+    "classes": [
+      {
+        "name": "ATCMath",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCCollections",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCString",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCCrypto",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCChain",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCEncoding",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCIO",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCAddress",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCHash",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCSignature",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCTransaction",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCBlockHeader",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCPrimitives",
+        "status": "draft_or_not_exposed_in_runtime"
+      },
+      {
+        "name": "ATCWallet",
+        "status": "draft_or_not_exposed_in_runtime"
+      }
+    ],
+    "reference_test_file": "crates/atc-core/tests/stdlib_reference_conformance.rs",
+    "reference_only": true,
+    "production_runtime_support": "not_demonstrated"
+  },
+  "execution_boundary": {
+    "contract_support": "blocked_fail_closed",
+    "contract_parser": "opaque_balanced_tokens",
+    "executable_subset": [
+      "initialized_let_const",
+      "return",
+      "expression_statements",
+      "if_else",
+      "while",
+      "integer_arithmetic_comparisons",
+      "direct_named_function_calls"
+    ],
+    "known_rejections": [
+      "contracts",
+      "strings",
+      "bigints_above_i64",
+      "unsupported_operators",
+      "for",
+      "match",
+      "emit",
+      "require",
+      "break",
+      "continue",
+      "struct_enum_import_execution",
+      "host_calls"
+    ]
+  },
+  "conformance_vectors": {
+    "path": "specs/conformance/atcb-vm-vectors.json",
+    "status": "draft",
+    "version": "0.1.0",
+    "count": 1,
+    "note": "One arithmetic vector does not establish compiler/independent verifier/ATC-VM conformance."
+  },
+  "evidence_baseline": {
+    "tests": "not_verified",
+    "security": "not_audited",
+    "conformance": "not_verified",
+    "release": "development"
+  },
+  "acceptance": "G3 remains PARTIAL/OPEN until every normative item is implemented or versioned EXCLUDED, and positive/negative vectors pass on exact candidate SHA."
+}

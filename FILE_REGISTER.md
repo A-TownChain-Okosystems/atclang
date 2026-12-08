@@ -126,6 +126,7 @@
 - `specs/bytecode/DRAFT.md`
 - `specs/bytecode/SPEC.md`
 - `specs/conformance/atcb-vm-vectors.json`
+- `specs/conformance/g3-coverage-2026-12-08.json`
 - `specs/execution/ATCB-1-ATC-VM-EXECUTION-CONTRACT.md`
 - `specs/gas/DRAFT.md`
 - `specs/ir/SPEC.md`
