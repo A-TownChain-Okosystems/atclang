@@ -103,9 +103,10 @@ nicht Teil der Container-Norm dieses Abschnitts.
 ## 6. Legacy-Serialisierung (stillgelegt)
 
 Die historischen Little-Endian-Methoden `Instruction::encode()` und
-`Bytecode::encode()` wurden gemaess E2-C-3 entfernt. Sie waren ausschliesslich
-innerhalb der Legacy-Tests aufgerufen und hatten keinen Produktionsaufrufer.
-Kanonische Bytecode-Serialisierung erfolgt ausschliesslich ueber
+`Bytecode::encode()` wurden gemaess E2-C-3 entfernt. Der Quellcode-Audit im
+kanonischen ATCLang-Repository fand Aufrufe ausschliesslich in den entfernten
+Legacy-Tests und keine Produktionsaufrufer. Externe Downstream-Nutzung ist
+separat zu bestaetigen. Kanonische Bytecode-Serialisierung erfolgt ausschliesslich ueber
 `Bytecode::encode_canonical()` (ATC-BC-001, Big-Endian).
 
 Es gibt keinen Fallback und keine automatische Konvertierung vom Legacy-Format.
