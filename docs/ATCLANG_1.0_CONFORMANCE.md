@@ -59,7 +59,8 @@ The Rust lexer defines 48 enum variants. This is not a one-to-one token mapping:
 | `STRING` | `Token::String` | PARTIAL; lexed and parsed, rejected by current i64 lowering |
 | `IDENT` | `Token::Ident` | IMPLEMENTED for current identifier subset |
 | `KEYWORD` | Dedicated variants for selected words | PARTIAL; not the 76-keyword normative inventory |
-| `EQ`, `EQEQ`, `NEQ`, `LT`, `GT`, `LTE`, `GTE` | `Assign`, `Eq`, `NotEq`, `Lt`, `Gt`, `LtEq`, `GtEq` | IMPLEMENTED for current assignment/comparison subset |
+| `EQ`, `ASSIGN` | `Token::Assign` for the single `=` spelling | PARTIAL; the normative registry distinguishes both token IDs, but the Rust lexer has only one token variant for `=`; the exact normative mapping must be resolved |
+| `EQEQ`, `NEQ`, `LT`, `GT`, `LTE`, `GTE` | `Eq`, `NotEq`, `Lt`, `Gt`, `LtEq`, `GtEq` | IMPLEMENTED for the current comparison subset |
 | `PLUS`, `MINUS`, `STAR`, `SLASH`, `PERCENT` | Matching variants | PARTIAL; `%` tokenizes but is rejected by current parser/lowering execution subset |
 | `ARROW`, `AMP`, `PIPE`, `AT`, `QUESTION`, `DOT`, delimiters and separators | Matching variants | PARTIAL; some are only retained for declaration metadata, not executable syntax |
 | `FLOAT`, `BOOL`, `HEX_INT`, `OCTAL_INT`, `BIN_INT`, `BYTES_LIT`, `ATC_STD` | No dedicated Rust token variant | MISSING as distinct normative lexical forms |
@@ -67,7 +68,7 @@ The Rust lexer defines 48 enum variants. This is not a one-to-one token mapping:
 | `CARET`, `TILDE`, `LSHIFT`, `RSHIFT`, `AND`, `OR`, `NOT` | No matching Rust operator variants | MISSING |
 | `FAT_ARROW`, `DCOLON`, `DOTDOT`, `DOTDOTEQ`, `HASH`, `UNDERSCORE` | No matching Rust token variants | MISSING as distinct tokens |
 | `NEWLINE`, `INDENT`, `DEDENT` | Whitespace is discarded by the Rust lexer | MISSING; normative indentation-sensitive grammar is not represented |
-| `COMMENT` | Line comments are consumed as trivia | PARTIAL; comments are not retained as tokens |
+| `COMMENT` | Rust consumes `//` comments as trivia | MISSING; normative ATCLang comments use `#` to end of line, which the Rust lexer does not recognize |
 | `EOF` | `Token::Eof` | IMPLEMENTED |
 
 The Rust lexer currently recognizes only a limited keyword subset: `let`, `const`, `return`, `fn`, `if`, `else`, `while`, `contract`, `state`, `function`, `capability`, `policy`, `require`, `use`, `struct` and `enum`. The complete normative keyword/type/namespace inventories are not implemented as equivalent lexical and semantic registries.
