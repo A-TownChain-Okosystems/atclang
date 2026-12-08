@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import datetime, os, re, sys
+          import datetime, os, re
           sha = os.environ["GITHUB_SHA"]
           rid = os.environ["GITHUB_RUN_ID"]
           ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -46,7 +46,7 @@ jobs:
               text = f.read()
           replacements = [
               (r"(?m)^bound_commit: [^\n]*$", "bound_commit: " + sha),
-              (r"(?m)^  status: [^\n]*$", "  status: pass_with_evidence"),
+              (r"(?m)^(tests:\n  status:) [^\n]*$", r"\1 pass_with_evidence"),
               (r"(?m)^  evidence: [^\n]*$", "  evidence: CI-Independent ATCLang Audit run " + rid + " @ " + ts),
           ]
           for pattern, replacement in replacements:
@@ -68,4 +68,9 @@ jobs:
           fi
           git commit -m "chore(evidence): bind audit to source commit"
           git push origin "HEAD:refs/heads/$branch"
-          gh pr create             --repo "$GITHUB_REPOSITORY"             --base main             --head "$branch"             --title "chore(evidence): bind SCR-0086 evidence through PR"             --body "Automated evidence update for source commit $GITHUB_SHA. This workflow intentionally opens a PR instead of writing to protected main. Required review and CI remain enforced."
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$branch" \
+            --title "chore(evidence): bind SCR-0086 evidence through PR" \
+            --body "Automated evidence update for source commit $GITHUB_SHA. This workflow intentionally opens a PR instead of writing to protected main. Required review and CI remain enforced."
