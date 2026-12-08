@@ -25,7 +25,6 @@ A passing parser or semantic suite alone is insufficient for 1.0.0.
 
 The normative language specification must be checked against the implementation before release. In particular, grammar spelling, AST inventory counts, token/type inventories and generated registry data must be validated automatically so documentation cannot silently drift from code.
 
-
 ---
 
 ## Baseline inventory — 2026-12-08
@@ -179,6 +178,7 @@ Additional Rust-only AST forms: `Expr::BigInt` and `Stmt::NativeFunction`. The l
 ### 5. Executable lowering boundary
 
 The current lowering implementation accepts only a subset:
+
 - initialized local `let`/ `const` bindings;
 - return and expression statements;
 - if/else and while;
@@ -186,6 +186,7 @@ The current lowering implementation accepts only a subset:
 - direct calls to declared functions with matching argument count.
 
 It rejects or cannot execute:
+
 - contracts (explicit fail-closed gate; contract bodies are opaque tokens);
 - strings and integer literals outside i64 execution range;
 - unsupported operators and expression forms;
@@ -212,6 +213,7 @@ This rejection behavior is a safety property. It is not feature conformance.
 ### 8. Acceptance for G3
 
 G3 may be closed only when:
+
 - every normative token, grammar production, AST node, semantic rule, builtin and diagnostic is mapped to an implementation or explicitly excluded by a versioned normative decision;
 - all supported forms have positive golden vectors;
 - all unsupported/invalid forms have negative vectors and stable diagnostics;
