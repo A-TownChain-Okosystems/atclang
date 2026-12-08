@@ -100,12 +100,16 @@ Return sowie Division durch Konstante Null. Vollstaendige Liste: Referenz
 `crates/atc-core/src/bytecode.rs::verify()` - Implementierungs-Baseline,
 nicht Teil der Container-Norm dieses Abschnitts.
 
-## 6. Nicht-kanonische Serialisierung
+## 6. Legacy-Serialisierung (stillgelegt)
 
-`Bytecode::encode()` (Little-Endian) ist LEGACY / NON-CANONICAL und darf
-nicht als kanonische Serialisierung referenziert werden (im Code per
-Dokumentationskommentar markiert). Entfernung ist NICHT Teil dieses Freezes:
-Die Entscheidung ueber die Nichtnutzung faellt in Gate 0 (Folgecommit).
+Die historischen Little-Endian-Methoden `Instruction::encode()` und
+`Bytecode::encode()` wurden gemaess E2-C-3 entfernt. Der Quellcode-Audit im
+kanonischen ATCLang-Repository fand Aufrufe ausschliesslich in den entfernten
+Legacy-Tests und keine Produktionsaufrufer. Externe Downstream-Nutzung ist
+separat zu bestaetigen. Kanonische Bytecode-Serialisierung erfolgt ausschliesslich ueber
+`Bytecode::encode_canonical()` (ATC-BC-001, Big-Endian).
+
+Es gibt keinen Fallback und keine automatische Konvertierung vom Legacy-Format.
 
 ## 7. BE-Bindungsnachweis (Ableitung, keine Setzung)
 
