@@ -5,7 +5,7 @@ schema_version: "1.0.0"
 repository: atclang
 generated: "2026-12-08"
 generated_by: "Evidence binding workflow; not an independent audit"
-bound_commit: 13359b785f4b352f3d4d33ffdd11e24fa5677229
+bound_commit: ab51f152b2abe3038269a3e1e7d04727bf8ecfa8
 maturity_class: A
 r_level: R4
 implementation:
