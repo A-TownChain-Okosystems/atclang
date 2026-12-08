@@ -103,6 +103,7 @@
 - `docs/ENGINEERING_AUDIT.md`
 - `docs/EXECUTION_STATE_MODEL.md`
 - `docs/REPOSITORY_STANDARD.md`
+- `docs/ATCLANG_1.0_CONFORMANCE.md`
 - `docs/audits/REPOSITORY-AUDIT-2026-09-16.md`
 - `docs/history/CLOSURE-REGISTER-2026-09-16.md`
 - `docs/history/SPRINTS-2026-09-16.md`
