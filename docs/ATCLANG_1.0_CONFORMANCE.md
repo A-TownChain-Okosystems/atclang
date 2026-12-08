@@ -80,7 +80,7 @@ The normative registry lists 28 productions. Status below is based on the Rust p
 | Normative production | Rust status | Finding |
 |---|---|---|
 | `parse_addition` | IMPLEMENTED | `addition()` handles `+` and `-` |
-| `parse_block` | IMPLEMENTED | Brace-delimited block parser |
+| `parse_block` | PARTIAL | Rust parser uses brace-delimited blocks; normative grammar requires NEWLINE/INDENT/DEDENT |
 | `parse_class` | MISSING | No Rust class parser/AST |
 | `parse_comparison` | IMPLEMENTED | Six comparison operators |
 | `parse_contract` | PARTIAL | Contract body retained as opaque balanced tokens; no contract semantics or lowering |
@@ -89,7 +89,7 @@ The normative registry lists 28 productions. Status below is based on the Rust p
 | `parse_expr` | PARTIAL | Arithmetic/comparison/call subset; no logical, collection, cast, range or conditional expressions |
 | `parse_for` | MISSING | No `for` token/statement implementation |
 | `parse_function` | PARTIAL | Ordinary typed function subset; selected unsupported native signatures are preserved as opaque tokens |
-| `parse_if` | IMPLEMENTED | if/else; else-if represented by nested if |
+| `parse_if` | PARTIAL | if/else and nested else-if exist, but block syntax differs from normative indentation grammar |
 | `parse_let` | PARTIAL | let/const with optional type and initializer; no full normative assignment/declaration surface |
 | `parse_logical` | MISSING | No logical expression precedence layer |
 | `parse_match_expr` | MISSING | No match-expression parser |
@@ -106,7 +106,7 @@ The normative registry lists 28 productions. Status below is based on the Rust p
 | `parse_struct` | PARTIAL | Struct fields/types retained as metadata; not lowered to executable representation |
 | `parse_type` | PARTIAL | Simple/generic type text is retained; no canonical type resolution |
 | `parse_unary` | PARTIAL | Unary minus only |
-| `parse_while` | IMPLEMENTED | while-loop parsing and lowering exist |
+| `parse_while` | PARTIAL | while parsing/lowering exists, but block syntax differs from normative indentation grammar |
 
 ### 3. AST coverage
 
