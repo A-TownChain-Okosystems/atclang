@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   evidence-bind:
@@ -17,42 +16,32 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Skip evidence-only commits
+      - name: Skip evidence commits to prevent recursion
         id: source
         shell: bash
         run: |
           set -euo pipefail
           changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA")"
-          if [[ -n "$changed" && "$changed" == ".atc/evidence/evidence.yaml" ]]; then
+          if grep -Fxq ".atc/evidence/evidence.yaml" <<< "$changed"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Bind evidence and prepare review branch
+      - name: Bind source commit and publish review branch
         if: steps.source.outputs.skip != 'true'
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import datetime, os, re
+          import os, re
           sha = os.environ["GITHUB_SHA"]
-          rid = os.environ["GITHUB_RUN_ID"]
-          ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
           path = ".atc/evidence/evidence.yaml"
           with open(path, encoding="utf-8") as f:
               text = f.read()
-          replacements = [
-              (r"(?m)^bound_commit: [^\n]*$", "bound_commit: " + sha),
-              (r"(?m)^(tests:\n  status:) [^\n]*$", r"\1 pass_with_evidence"),
-              (r"(?m)^  evidence: [^\n]*$", "  evidence: CI-Independent ATCLang Audit run " + rid + " @ " + ts),
-          ]
-          for pattern, replacement in replacements:
-              text, count = re.subn(pattern, replacement, text, count=1)
-              if count != 1:
-                  raise SystemExit(f"Expected exactly one evidence field matching {pattern!r}; found {count}")
+          text, count = re.subn(r"(?m)^bound_commit: [^\n]*$", "bound_commit: " + sha, text, count=1)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one bound_commit field; found {count}")
           with open(path, "w", encoding="utf-8") as f:
               f.write(text)
           PY
@@ -63,14 +52,15 @@ jobs:
           git switch -c "$branch"
           git add .atc/evidence/evidence.yaml
           if git diff --cached --quiet; then
-            echo "Evidence already matches the source commit; no PR required."
+            echo "Evidence already bound to this source commit."
             exit 0
           fi
-          git commit -m "chore(evidence): bind audit to source commit"
+          git commit -m "chore(evidence): bind to source commit"
           git push origin "HEAD:refs/heads/$branch"
-          gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --base main \
-            --head "$branch" \
-            --title "chore(evidence): bind SCR-0086 evidence through PR" \
-            --body "Automated evidence update for source commit $GITHUB_SHA. This workflow intentionally opens a PR instead of writing to protected main. Required review and CI remain enforced."
+          {
+            echo "## SCR-0086 evidence update prepared"
+            echo "Evidence branch: `$branch`"
+            echo "Source commit: `$GITHUB_SHA`"
+            echo "A maintainer must open the review PR. This workflow does not request PR-creation privileges from GITHUB_TOKEN."
+            echo "https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          } >> "$GITHUB_STEP_SUMMARY"
