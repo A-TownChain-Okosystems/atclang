@@ -386,7 +386,7 @@ mod tests {
         let first = bc.encode_canonical().unwrap();
         let second = bc.encode_canonical().unwrap();
         assert_eq!(first, second);
-        assert_eq!(&first[..6], b"ATCB\\x00\\x01");
+        assert_eq!(&first[..6], b"ATCB\x00\x01");
     }
 
     #[test]
@@ -412,7 +412,6 @@ mod tests {
         assert_eq!(enc[32], 0x30);
         assert_eq!(&enc[33..35], &(-5i16).to_be_bytes());
     }
-
 
     #[test]
     fn verifier_accepts_simple_return() {
