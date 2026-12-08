@@ -16,16 +16,18 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Skip evidence commits to prevent recursion
+      - name: Skip evidence commits, including merge commits
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA")"
+          changed="$(git diff-tree --no-commit-id --name-only -r -m "$GITHUB_SHA" | sort -u)"
           if grep -Fxq ".atc/evidence/evidence.yaml" <<< "$changed"; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Evidence file changed in this commit; recursion guard activated."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Source commit does not modify the evidence file."
           fi
 
       - name: Bind source commit and publish review branch
@@ -57,10 +59,10 @@ jobs:
           fi
           git commit -m "chore(evidence): bind to source commit"
           git push origin "HEAD:refs/heads/$branch"
-          {
-            echo "## SCR-0086 evidence update prepared"
-            echo "Evidence branch: `$branch`"
-            echo "Source commit: `$GITHUB_SHA`"
-            echo "A maintainer must open the review PR. This workflow does not request PR-creation privileges from GITHUB_TOKEN."
-            echo "https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
-          } >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' \
+            '## SCR-0086 evidence update prepared' \
+            "Evidence branch: $branch" \
+            "Source commit: $GITHUB_SHA" \
+            'A maintainer must open the review PR. This workflow does not request PR-creation privileges from GITHUB_TOKEN.' \
+            "https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" \
+            >> "$GITHUB_STEP_SUMMARY"
