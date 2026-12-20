@@ -71,6 +71,7 @@ ECDSA-/JWT-Simulationen und Netzwerk-Stubs **keine kryptografischen oder
 Netzwerkimplementierungen** und dürfen nicht als solche verwendet werden.
 
 Der aktuelle Rust-Kern wird separat im Quellcode und in CI geprüft:
+
 - `crates/atc-core/src/vm.rs` führt verifizierte Programme mit checked
   Arithmetic und einem deterministischen Ausführungslimit aus.
 - Der Produktionspfad akzeptiert ein `VerifiedArtifact`; der Rust-Kern enthält
