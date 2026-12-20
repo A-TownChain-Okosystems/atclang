@@ -2,9 +2,6 @@
 
 > **ARCHIV / NICHT AUSFÜHRBAR / NICHT NORMATIV.** Historische AST-Inventur des Python-Bestands vom 2026-09-17. Die beschriebenen Quelldateien und Tests sind auf aktuellem `main` nicht vorhanden; diese Seite dokumentiert keine aktuelle API oder Produktionssemantik. Rust `crates/atc-core` ist kanonisch.
 
-> **ARCHIV / NICHT AUSFÜHRBAR / NICHT NORMATIV.** Historische AST-Inventur des Python-Bestands vom 2026-09-17. Die beschriebenen Quelldateien und Tests sind auf aktuellem `main` nicht vorhanden; diese Seite dokumentiert keine aktuelle API oder Produktionssemantik. Rust `crates/atc-core` ist kanonisch.
-
-
 *3 Dateien, 588 Zeilen — AST-generiert*
 
 ## `ci_independent_audit.py`
