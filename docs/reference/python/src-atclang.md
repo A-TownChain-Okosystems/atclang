@@ -1,4 +1,6 @@
 # src/atclang/ — Referenz-Implementierung (Pipeline)
+> **ARCHIV / NICHT AUSFÜHRBAR / NICHT NORMATIV.** Historische AST-Inventur des Python-Bestands vom 2026-09-17. Die beschriebenen Quelldateien und Tests sind auf aktuellem `main` nicht vorhanden; diese Seite dokumentiert keine aktuelle API oder Produktionssemantik. Rust `crates/atc-core` ist kanonisch.
+
 
 *57 Dateien, 23003 Zeilen — AST-generiert*
 
