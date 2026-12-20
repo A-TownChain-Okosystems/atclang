@@ -1,15 +1,27 @@
-# ATCLang Python-Bestand — Referenz-Dokumentation
+# ATCLang Python-Bestand — historisches Archiv
 
-> Vollstaendige AST-generierte Bestandsaufnahme des Python-Codes in atclang
-> (Stand 2026-09-17, vor der Rueckfuehrung auf Rust-only). Rust bleibt
-> kanonischer Konsens-Kern (crates/atc-core); dieses Dokument ersetzt nach
-> Loesung der Python-Referenz deren Rolle als Beschreibung.
+> **ARCHIV / NICHT AUSFÜHRBAR / NICHT NORMATIV.** Diese AST-generierte
+> Bestandsaufnahme beschreibt den Python-Bestand vom 2026-09-17 vor der
+> Rückführung auf Rust-only. Sie ist keine aktuelle Quellcode- oder
+> Verhaltensbeschreibung.
 
-## Architektur-Grenze
+**Aktueller GitHub-Stand:** Auf `main` (HEAD
+`d27766782cf9bad6f34c900c86c5002eea9212f7`) existieren weder
+`src/atclang/` noch die damaligen Python-Test-Suiten. Die folgenden
+Inventare bleiben ausschließlich als historische Git-Dokumentation erhalten.
 
-- **Rust is canonical**: crates/atc-core = produktiver Bytecode-Verifizierer (fail-closed Bounds).
-- **Python = Referenz**: Pipeline fuer Tests/Simulation — wird mit diesem Stand
-  vollstaendig dokumentiert und anschliessend geloescht (Historie bleibt im Git).
+## Verbindliche Architektur-Grenze
+
+- **Rust is canonical:** `crates/atc-core` ist der produktive ATCLang-Kern und
+  der einzige ausführbare VM-/Bytecode-Pfad dieses Repositories.
+- **Python ist entfernt:** Die frühere Referenz-Pipeline und ihre Test-Suiten
+  sind auf aktuellem `main` nicht vorhanden. Dieses Verzeichnis enthält nur
+  eine historische Bestandsaufnahme.
+- **Keine Rückmigration:** Aus diesem Inventar dürfen keine Python-Implementierungen
+  rekonstruiert oder als Produktions-/Sicherheitsfunktionen übernommen werden.
+- **Fail-closed:** Nicht implementierte Krypto-, Authentifizierungs- und
+  Netzwerkoperationen dürfen keinen Erfolg simulieren. Produktionsfunktionen
+  gehören in ihre kanonischen Rust-Komponenten und benötigen explizite Adapter.
 
 ## Paket-Uebersicht (src/atclang)
 
@@ -51,32 +63,29 @@
 
 - [tools/](tools.md) — 3 Dateien, 588 Zeilen
 
-## Kern-Semantik der Referenz-VM (kuratiert)
+## Historische Funktionsnotizen — keine aktuelle API
 
-Die folgenden Eigenschaften sind im Rust-Kern (crates/atc-core) verbindlich
-abgebildet und hier als Beschreibung konserviert:
+Die folgenden Angaben stammen aus dem damaligen Python-Bestand und sind keine
+Aussage über aktuell ausführbaren Code. Insbesondere sind die damaligen
+ECDSA-/JWT-Simulationen und Netzwerk-Stubs **keine kryptografischen oder
+Netzwerkimplementierungen** und dürfen nicht als solche verwendet werden.
 
-- **Stack-VM**: Operanden-Stack, Call-Frames, Gas-Limit (GasError/RequireError
-  fail-closed). Verifizierer prueft Bounds von Stack, Locals und Funktionen
-  (LoadLocal-Bounds-Check ist Teil der Verifikation, nicht der Laufzeit).
-- **Konsens-Zeit**: OP.TIMESTAMP liest ausschliesslich den Block-Header
-  (`block.timestamp`); Boot-Globals sind Genesis-deterministisch (0). Keine
-  Wanduhr, kein os-RNG im Konsens-Pfad.
-- **Hostcall-Vertrag**: ATCStdlib-Hostcalls sind Referenz-Failures per Design:
-  `net_send` fail-closed (kein virtueller Transport), `rpc_call` dispatcht nur
-  an registrierte Handler (sonst 404), ECDSA/JWT sind deterministische
-  Simulations-/Strukturpruefungen mit dokumentierten Grenzen — echte Krypto:
-  atc-wallet (ECDSA) bzw. Auth-Modul.
-- **Security-Gate** (static_analysis.py): fail-closed Verboets-Import-Detektion
-  auf Contract-Quellen; Rust-Verifizierer als Konsens-Ziel.
-- **Compiler-Pipeline**: frontend (lexer->parser) -> semantics (Gate) ->
-  ir -> compiler (Bytecode + Determinismus-/Bounds-Patches) -> vm/artifact.
-- **Determinismus-Test**: determinism_check.py (Checker v2, SCR-0126) mit
-  Allowlist; zwei identische Testlaeufe als Evidenz.
+Der aktuelle Rust-Kern wird separat im Quellcode und in CI geprüft:
+- `crates/atc-core/src/vm.rs` führt verifizierte Programme mit checked
+  Arithmetic und einem deterministischen Ausführungslimit aus.
+- Der Produktionspfad akzeptiert ein `VerifiedArtifact`; der Rust-Kern enthält
+  keine impliziten Host-, Uhr-, Zufalls- oder Netzwerkzugriffe.
+- Echte Signatur-, Wallet-, Auth- und Netzwerkfunktionen bleiben Eigentum ihrer
+  jeweiligen kanonischen Komponenten. Sie sind nicht durch diese Archivseiten
+  implementiert oder freigegeben.
+- Für aktuelle Semantik gelten ausschließlich die Rust-Quellen, normative
+  Standards und deren SHA-gebundene CI-/Conformance-Evidenz.
 
-## Loesch-Protokoll
+## Repository-Status auf aktuellem main
 
-Mit Stand nach dieser Dokumentation wird `src/atclang/` (Referenz-Pipeline)
-und `tests/` (Python-Test-Suiten) geloescht. Git-Historie bleibt vollstaendig
-erhalten (subtree/merge-Historie). Kanonisch verbleibt: `crates/atc-core`
-(Rust) plus die .atc-Programm-Korpusdateien (verschoben nach `examples/`).
+Die Entfernung ist bereits im aktuellen Quellbaum vollzogen: Es gibt keine
+ausführbaren `.py`-Dateien aus der früheren `src/atclang/`-Pipeline und keine
+zugehörigen Python-Test-Suiten. Die vollständige Historie bleibt über Git
+nachvollziehbar. Kanonisch verbleiben `crates/atc-core` (Rust) und die
+Programm-/Conformance-Korpora. Dieses Archiv wird nicht als Ersatzquelle
+verwendet.
