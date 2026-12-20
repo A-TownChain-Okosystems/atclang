@@ -109,7 +109,7 @@ The standards taxonomy uses family-scoped canonical IDs. Standard IDs are not in
 
 ## Security
 
-No executable Python VM or Python crypto/auth/network stub is present on current main. The archived Python inventory is historical documentation only and must not be treated as an active API or production trust anchor. Consensus execution must use the canonical Rust path and reject non-deterministic host capabilities.
+No executable Python VM or Python crypto/auth/network implementation is present on current main. The archived Python inventory is historical documentation only and must not be treated as an active API or production trust anchor. Consensus execution must use the canonical Rust path and reject non-deterministic host capabilities.
 
 Security issues must not be disclosed through public GitHub Issues. Follow `SECURITY.md` and the organization's approved security-disclosure process.
 
