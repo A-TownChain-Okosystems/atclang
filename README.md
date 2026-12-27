@@ -56,9 +56,8 @@ The current release state is determined by the applicable standards, conformance
 
 ## Components
 
-- `src/atclang/` — any remaining Python code is reference/test tooling only and MUST NOT define production semantics.
-- `crates/atc-core/` — Rust canonical compiler/runtime/verifier/ABI core.
-- `crates/atc-core/` — Rust canonical core currently under incremental implementation and differential conformance testing.
+- `crates/atc-core/` — Rust canonical compiler, verifier, artifact/ABI validation and deterministic VM for the implemented subset.
+- `docs/reference/python/` — historical inventory only; the executable Python reference tree is absent from current main.
 - `specs/` — normative language, ABI, bytecode, IR, semantics, VM and standard-library specifications.
 - `tools/` — deterministic/differential and CI-independent audit tooling.
 
@@ -110,7 +109,7 @@ The standards taxonomy uses family-scoped canonical IDs. Standard IDs are not in
 
 ## Security
 
-The Python VM contains reference-only boundaries and must not be used as a production cryptographic, authentication, network or RPC trust anchor. Consensus execution must use the canonical Rust path and reject non-deterministic host capabilities.
+No executable Python VM or Python crypto/auth/network implementation is present on current main. The archived Python inventory is historical documentation only and must not be treated as an active API or production trust anchor. Consensus execution must use the canonical Rust path and reject non-deterministic host capabilities.
 
 Security issues must not be disclosed through public GitHub Issues. Follow `SECURITY.md` and the organization's approved security-disclosure process.
 
