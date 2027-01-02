@@ -1,8 +1,7 @@
 // Copyright (c) 2026 Michael Wroblewski — Apache-2.0
 //! Canonical ATCLang bytecode format and verifier (G3 baseline, SCR-0128 Stufe 1).
-//! Legacy encoding is deterministic and little-endian. The canonical encoding
-//! below is a separate wire contract: fixed opcode bytes and big-endian
-//! immediates, with no host-dependent serialization.
+//! Serialization is canonical-only: fixed opcode bytes and big-endian
+//! immediates, with no host-dependent or legacy little-endian encoder.
 //!
 //! Sprungmodell (SCR-0128 Stufe 1): `Jump(i16)`/`JumpIfFalse(i16)` sind PC-relativ,
 //! Bezugsbasis ist die Folgeinstruktion (`Ziel = pc + 1 + distanz`). i16 erlaubt
